@@ -13,7 +13,7 @@ So what do you get? Each presales engineer has their own **Windows Server 2025 D
 | [1. Windows Admin Center](labs/01-windows-admin-center.md) | Browser-based management of a server | 45 min | None |
 | [2. Azure Arc onboarding and Azure benefits](labs/02-azure-arc-onboarding-and-azure-benefits.md) | An on-premises server in the Azure portal with Azure Arc Setup, and the SA benefits unlocked | 60 min | Free |
 | [3. Hotpatching with Azure Arc](labs/03-hotpatching-with-azure-arc.md) | Security updates without a reboot | 45 min | Free |
-| [4. Azure Policy and Machine Configuration](labs/04-azure-policy-and-machine-configuration.md) | Compliance of every server from one dashboard | 45 min + 30 min wait | Included with benefits |
+| [4. Azure Policy and Machine Configuration](labs/04-azure-policy-and-machine-configuration.md) | Compliance of every server from one dashboard | 30 min + 30 to 60 min wait | Included with benefits |
 | [5. Azure Monitor](labs/05-azure-monitor.md) | Performance, event logs and alerts for hybrid servers | 60 min | Log ingestion billed |
 | [6. Change Tracking and Inventory](labs/06-change-tracking-and-inventory.md) | "What changed on this server last night?" | 45 min | Included; ingestion billed |
 | [7. Microsoft Defender for Cloud](labs/07-microsoft-defender-for-cloud.md) | Recommendations, secure score, EDR and alerts | 60 min | Defender for Servers billed (30-day trial) |
