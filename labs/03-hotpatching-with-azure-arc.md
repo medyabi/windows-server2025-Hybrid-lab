@@ -2,57 +2,120 @@
 
 [← Lab 2](02-azure-arc-onboarding-and-azure-benefits.md) · [Overview](../README.md) · [Lab 4 →](04-azure-policy-and-machine-configuration.md)
 
-In this lab you turn on **Hotpatch** and install a security update with **no reboot**. For a customer running 24/7 workloads, this is the feature that gets attention.
+In this lab you turn on **Hotpatch** for your server and install security updates with **no reboot**. For a customer running 24/7 workloads, this is the feature that gets attention.
 
 **What is Hotpatch?** A normal security update replaces files on disk, so the server must restart to load them. A hotpatch changes the code **in memory**, while it runs. Think of changing a tyre while the car keeps driving.
 
 Hotpatch follows a **quarterly rhythm**:
 
-- **Baseline months** — January, April, July, October. A full cumulative update. **Restart required.**
-- **Hotpatch months** — the other eight months. Security updates only. **No restart.**
+- **Baseline months:** January, April, July, October. A full cumulative update. **Restart required.**
+- **Hotpatch months:** the other eight months. Security updates only. **No restart.**
 
 So instead of 12 reboots a year, the server restarts about 4 times.
 
-**Requirements:** Windows Server 2025 Standard or Datacenter, connected to Azure Arc, with **virtualization-based security (VBS)** running. On Hyper-V that means a **Generation 2** VM with **Secure Boot** — your VM already has both.
+**What does it need?** Windows Server 2025 Standard or Datacenter, connected to Azure Arc (Lab 2), with **virtualization-based security (VBS)** running. On Hyper-V that means a **Generation 2** VM with **Secure Boot**, which your VM has. But VBS itself is **off by default**, so you turn it on first.
 
-### Steps
+### Part A — Check the prerequisites in Azure
 
-1. On your VM, check that VBS is running:
+1. In the [Azure portal](https://portal.azure.com), open your machine: **Azure Arc** > **Machines** > **WS25-VMnn**.
+2. On **Overview**, select the **Capabilities** tab. The **Hotpatch** card shows **Not enrolled**.
 
-   ```
+   ![The Capabilities tab, with Hotpatch not enrolled](../images/lab03/01-capabilities-not-enrolled.png)
+
+3. Select the **Hotpatch** card. A pane opens on the right. Look at **VBS Status**: it's **Off**, and the checkbox **Receive monthly Hotpatch updates** is greyed out. Azure won't let you enroll a server that can't receive hotpatches.
+
+   ![VBS is off, so Hotpatch can't be enabled yet](../images/lab03/02-vbs-off.png)
+
+   Keep the portal open.
+
+### Part B — Turn on VBS on the server
+
+4. On your VM, open **PowerShell as administrator** and check VBS:
+
+   ```powershell
    Get-CimInstance -Namespace root/Microsoft/Windows/DeviceGuard -ClassName Win32_DeviceGuard |
      Select-Object -ExpandProperty VirtualizationBasedSecurityStatus
    ```
 
-   **2** means running. If you get anything else, enable it and restart:
+   **0** means off, **1** means enabled but not running yet, **2** means running. Your VM returns **0**.
 
-   ```
+   ![VBS status 0: not enabled](../images/lab03/03-check-vbs.png)
+
+5. Turn VBS on, then restart:
+
+   ```powershell
    New-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\DeviceGuard' -Name 'EnableVirtualizationBasedSecurity' -PropertyType DWord -Value 1 -Force
    Restart-Computer
    ```
-2. Check the OS build with `winver`. Hotpatch needs build **26100.1742 or later** — our ISO is far newer.
-3. In the portal, go to **Azure Arc > Machines** > your server > **Hotpatch** > **Confirm**.
-4. Wait about **10 minutes**. The status moves from **Pending** to enabled. If it stays on Pending, ask your instructor to check the Arc agent.
-5. Open **Updates** (Azure Update Manager) > **Check for updates**. Look at the update list: a hotpatch update is marked as not needing a reboot.
-6. Select **One-time update**, choose the available security update, and install it.
-7. When it finishes, open **History** in Update Manager. Look at the **reboot status** column. Then check uptime on the VM — it didn't restart:
 
-   ```
-   (Get-Date) - (Get-CimInstance Win32_OperatingSystem).LastBootUpTime
-   ```
+   ![Turning on VBS, then restarting](../images/lab03/04-enable-vbs.png)
 
-> **If the update still asks for a reboot:** the VM may not be on the expected baseline. It then gets a normal update until the next baseline month (January), and hotpatches work from there. That's also a real-world lesson: hotpatch only works when servers stay on the baseline.
+   Your Remote Desktop session closes. Wait a minute, then reconnect.
+
+6. Run the check from step 4 again. It now returns **2**: VBS is running.
+
+   > With customers, VBS is usually turned on with **Group Policy** or **Intune** (Device Guard settings), not one server at a time. And it's worth it beyond Hotpatch: Credential Guard and memory integrity rely on it too.
+
+### Part C — Enroll the server in Hotpatch
+
+7. Back in the portal, select **Refresh** and open the **Hotpatch** pane again. **VBS Status** is now **On**. The portal reads it from the Arc agent about every 5 minutes, so refresh again if it still shows Off.
+
+   ![VBS is on](../images/lab03/05-vbs-on.png)
+
+8. Tick **Receive monthly Hotpatch updates**. **Enable hotpatching** turns **On**. Select **Confirm**.
+
+   ![Hotpatch ticked, then Confirm](../images/lab03/06-enroll.png)
+
+9. A notification shows **Enrollment in progress**: it can take up to 10 minutes. Then **Enrollment succeeded**.
+
+   ![Enrollment succeeded](../images/lab03/07-enrollment-succeeded.png)
+
+10. Select **Refresh** on the machine. The **Hotpatch** card now shows **Enabled**.
+
+    ![Hotpatch enabled on the Capabilities tab](../images/lab03/08-hotpatch-enabled.png)
+
+### Part D — Set up Azure Update Manager
+
+Hotpatch decides **how** updates install. **Azure Update Manager** decides **when**, and shows you what's missing.
+
+11. On the machine, open **Operations** > **Updates**, then **Update settings**.
+12. In **Change update settings**, set:
+    - **Periodic assessment:** **Enable**. Azure checks the server for missing updates every 24 hours, so the portal is always current.
+    - **Hotpatch:** already **Enable (current)**, from Part C.
+    - **Patch orchestration:** **Not available**. The banner explains why: patch orchestration only applies to Azure VMs, not to Arc-enabled servers.
+
+    ![Change update settings: periodic assessment on, Hotpatch on](../images/lab03/09-update-settings.png)
+
+13. Select **Save**. You get **Update settings changed successfully**.
+
+    ![Update settings saved](../images/lab03/10-settings-saved.png)
+
+### Part E — Install a hotpatch, without a reboot
+
+14. Still in **Updates**, select **Check for updates**. After a few minutes you see the missing updates. A hotpatch update is marked as **not needing a reboot**.
+15. Select **One-time update**, choose the available security update, and install it.
+16. When it finishes, open **History** in Update Manager and look at the **reboot** column. Then check on the VM that it didn't restart:
+
+    ```powershell
+    (Get-Date) - (Get-CimInstance Win32_OperatingSystem).LastBootUpTime
+    ```
+
+    The uptime goes back to your VBS restart in Part B, not to the update.
+
+> **If no hotpatch shows, or the update still asks for a reboot:** hotpatches come out on Patch Tuesday (the second Tuesday of the month), in hotpatch months only. In a baseline month, or if the server installed a normal cumulative update outside the cycle, it gets regular updates until the next baseline, then hotpatches again. That's a real-world lesson too: Hotpatch works when servers stay on the baseline.
 
 ### Check yourself
 
 - How many restarts a year does a hotpatched server need for security updates? (About 4, in baseline months.)
-- Why does Hotpatch need VBS? (The in-memory patching relies on the virtualization-based protection layer.)
+- Why couldn't you enroll the server at first? (VBS was off. Hotpatch needs VBS running, and Windows Server 2025 doesn't turn it on by default.)
+- Who decides **when** updates install on an Arc-enabled server: Hotpatch or Update Manager? (Update Manager, with its schedules. Hotpatch decides that most of them need no reboot.)
 
 ### Customer talking points
 
 - **From 12 to about 4 reboots a year** for security updates, on servers in their own datacenter.
-- Since **19 May 2026**, Hotpatch for Arc-enabled Windows Server 2025 Standard and Datacenter has **no extra cost** — Hyper-V, VMware or any other platform.
+- **No extra cost:** the portal says it, Hotpatch is free for Arc-enabled Windows Server 2025 Standard and Datacenter, on Hyper-V, VMware or any other platform.
 - Patches land **the day they're released**, instead of waiting for the next maintenance window. Shorter exposure to known vulnerabilities.
+- The one prerequisite to plan is **VBS**: Gen 2 VMs or UEFI hardware with Secure Boot, turned on by policy across the estate.
 - It's a strong reason to **move to Windows Server 2025 and connect to Arc** in the same project.
 
 ---
