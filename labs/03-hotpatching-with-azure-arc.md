@@ -90,11 +90,48 @@ Hotpatch decides **how** updates install. **Azure Update Manager** decides **whe
 
     ![Update settings saved](../images/lab03/10-settings-saved.png)
 
-### Part E — Install a hotpatch, without a reboot
+### Part E — Install updates without a reboot
 
-14. Still in **Updates**, select **Check for updates**. After a few minutes you see the missing updates. A hotpatch update is marked as **not needing a reboot**.
-15. Select **One-time update**, choose the available security update, and install it.
-16. When it finishes, open **History** in Update Manager and look at the **reboot** column. Then check on the VM that it didn't restart:
+14. Go back to **Overview** > **Capabilities**. Hotpatch shows **Enabled**, and the **Updates** card now shows how many updates are pending, thanks to the periodic assessment.
+
+    ![Hotpatch enabled and one pending update](../images/lab03/11-pending-update.png)
+
+15. Open **Operations** > **Updates**. At the top you see your settings: **Periodic assessment: Yes**, **Patch orchestration: N/A**, **Hotpatch: Enabled**. Below, the missing updates, with a **Reboot required** column for each one. Select **Check for updates** if you want a fresh assessment.
+
+    ![Recommended updates, with the Reboot required column](../images/lab03/12-recommended-updates.png)
+
+    > **Read the Reboot required column.** It's the heart of this lab. A hotpatch, like a Defender definition update, shows **Never reboots**. A baseline cumulative update shows **Can request reboot**. In our screenshot, taken on 2 December, the only pending update is a Defender definition update: the December hotpatch comes out on Patch Tuesday, 8 December.
+
+16. Select **One-time update**. On **Machines**, your server is selected, with its pending updates. Select **Next**.
+
+    ![One-time update: the machine is selected](../images/lab03/13-one-time-machines.png)
+
+17. On **Updates**, keep **All classifications**. Check the preview: **Reboot status** shows **NeverReboots**. Select **Next**.
+
+    ![The updates to install, with their reboot status](../images/lab03/14-one-time-updates.png)
+
+18. On **Properties**, open **Reboot option**:
+    - **Reboot if required:** the default, and what customers use in production.
+    - **Never reboot:** choose this one. It proves the point: if a hotpatch installs with this option, the server never needed a reboot.
+    - **Always reboot:** restarts even when nothing requires it.
+
+    Keep the **Maintenance window** as proposed, then **Next**.
+
+    ![Reboot option: Reboot if required, Never reboot, Always reboot](../images/lab03/15-reboot-option.png)
+
+19. On **Review + install**, check **Reboot option: Never Reboot**, then select **Install**.
+
+    ![Review + install](../images/lab03/16-review-install.png)
+
+20. You get **Install updates request submitted**. Track it in **History**.
+
+    ![Install updates request submitted](../images/lab03/17-submitted.png)
+
+21. Open the **History** tab. You see every operation on the server: the **Assessment** runs (periodic or manual) and your **Installation**. Wait until it shows **Succeeded**, then select the operation ID to see each update installed.
+
+    ![The History tab](../images/lab03/18-history.png)
+
+22. Check on the VM that it didn't restart:
 
     ```powershell
     (Get-Date) - (Get-CimInstance Win32_OperatingSystem).LastBootUpTime
@@ -102,7 +139,7 @@ Hotpatch decides **how** updates install. **Azure Update Manager** decides **whe
 
     The uptime goes back to your VBS restart in Part B, not to the update.
 
-> **If no hotpatch shows, or the update still asks for a reboot:** hotpatches come out on Patch Tuesday (the second Tuesday of the month), in hotpatch months only. In a baseline month, or if the server installed a normal cumulative update outside the cycle, it gets regular updates until the next baseline, then hotpatches again. That's a real-world lesson too: Hotpatch works when servers stay on the baseline.
+> **If no hotpatch shows, or an update asks for a reboot:** hotpatches come out on Patch Tuesday (the second Tuesday of the month), in hotpatch months only. In a baseline month (January, April, July, October), or if the server installed a normal cumulative update outside the cycle, it gets regular updates until the next baseline, then hotpatches again. That's a real-world lesson too: Hotpatch works when servers stay on the baseline.
 
 ### Check yourself
 
