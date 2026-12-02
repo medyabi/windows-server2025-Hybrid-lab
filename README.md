@@ -11,7 +11,7 @@ So what do you get? Each presales engineer has their own **Windows Server 2025 D
 | Lab | What you'll be able to show a customer | Time | Azure cost |
 | --- | --- | --- | --- |
 | [1. Windows Admin Center](labs/01-windows-admin-center.md) | Browser-based management of a server | 45 min | None |
-| [2. Azure Arc onboarding and Azure benefits](labs/02-azure-arc-onboarding-and-azure-benefits.md) | An on-premises server in the Azure portal, and the SA benefits unlocked | 75 min | Free |
+| [2. Azure Arc onboarding and Azure benefits](labs/02-azure-arc-onboarding-and-azure-benefits.md) | An on-premises server in the Azure portal with Azure Arc Setup, and the SA benefits unlocked | 60 min | Free |
 | [3. Hotpatching with Azure Arc](labs/03-hotpatching-with-azure-arc.md) | Security updates without a reboot | 45 min | Free |
 | [4. Azure Policy and Machine Configuration](labs/04-azure-policy-and-machine-configuration.md) | Compliance of every server from one dashboard | 45 min + 30 min wait | Included with benefits |
 | [5. Azure Monitor](labs/05-azure-monitor.md) | Performance, event logs and alerts for hybrid servers | 60 min | Log ingestion billed |
@@ -23,7 +23,7 @@ So what do you get? Each presales engineer has their own **Windows Server 2025 D
 **What you need:**
 
 - RDP access to your VM (name and password from your lab admin).
-- From Lab 2: an Azure subscription where you can create a resource group (**Contributor**). The instructor handles the steps that need more rights: the Azure benefits attestation (Lab 2), Defender for Servers (Lab 7) and role assignments (Lab 8).
+- From Lab 2: an Azure account with **Contributor** rights on the lab resource group (**MTSLab**). The instructor confirms the licences before you attest Software Assurance (Lab 2), and handles the steps that need more rights: Defender for Servers (Lab 7) and role assignments (Lab 8).
 - Do the labs in order. Labs 6 and 8 reuse the workspace from Lab 5.
 
 ![Lab architecture: one outbound HTTPS connection puts each lab VM under Azure management](images/lab-architecture.svg)
@@ -35,7 +35,7 @@ When something breaks, don't worry. Your VM can be rebuilt in a few minutes — 
 ## Labs
 
 1. [Windows Admin Center (45 min)](labs/01-windows-admin-center.md)
-2. [Azure Arc onboarding and Azure benefits (75 min)](labs/02-azure-arc-onboarding-and-azure-benefits.md)
+2. [Azure Arc onboarding and Azure benefits (60 min)](labs/02-azure-arc-onboarding-and-azure-benefits.md)
 3. [Hotpatching with Azure Arc (45 min)](labs/03-hotpatching-with-azure-arc.md)
 4. [Azure Policy and Machine Configuration (45 min + 30 min wait)](labs/04-azure-policy-and-machine-configuration.md)
 5. [Azure Monitor (60 min)](labs/05-azure-monitor.md)
