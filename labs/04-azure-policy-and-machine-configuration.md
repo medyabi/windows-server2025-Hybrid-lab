@@ -11,12 +11,13 @@ In this lab you audit **every** server in a scope from Azure, with one assignmen
 1. In the portal, search for **Policy** > **Definitions**.
 2. Search for **Windows machines should meet requirements of the Azure compute security baseline** and open it. For Windows Server 2025, this baseline is powered by the same **OSConfig** engine you'll use in Lab 9.
 3. Select **Assign policy**:
-   - **Scope**: your resource group `rg-presales-<yourname>`.
+   - **Scope**: select your subscription, then **your own resource group**, `MTSLab-mtsNN`. Not the whole subscription: each engineer audits only their own server.
+   - **Assignment name**: add your user name at the end, for example `Azure compute security baseline - mts03`, so everyone can find their own in the compliance list.
    - If the portal offers to deploy the **Machine Configuration prerequisites**, accept.
    - **Parameters**: set **Include Arc connected servers** to **true**.
    - **Review + create** > **Create**.
 4. The first evaluation takes about **30 minutes**. Start Lab 5 and come back.
-5. Open **Policy** > **Compliance** and select your assignment. Your server shows **Compliant** or **Non-compliant**.
+5. Open **Policy** > **Compliance** and select **your** assignment (the one with your name). Your server shows **Compliant** or **Non-compliant**.
 6. Select your server to see **each rule**, its expected value and its current value. Many will fail — the server still has default settings. Note the failing rules: Lab 9 fixes most of them.
 7. Open your machine in **Azure Arc** > **Operations** > **Machine Configuration**. You see the same assignment, from the server's point of view.
 

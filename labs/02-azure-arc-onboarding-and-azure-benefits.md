@@ -8,7 +8,7 @@ In this lab your on-premises VM shows up in the Azure portal, next to cloud VMs,
 
 **How do you connect it?** Windows Server 2025 has a built-in wizard, **Azure Arc Setup**. It downloads the agent, signs you in to Azure and connects the server, with no script to copy. That's the method in this lab.
 
-> **Before you start:** you need an Azure account with rights on the lab resource group. In our lab, the instructor gives you the account, and the resource group is **MTSLab** in **France Central**.
+> **Before you start:** you need an Azure account and **your own resource group**. In our lab, the instructor gives you both: the resource group is **MTSLab-mtsNN** (for example `MTSLab-mts03`), in **France Central**. Your server, and everything you create in the next labs, goes there.
 
 ### Part A — Install the agent with Azure Arc Setup
 
@@ -47,7 +47,7 @@ In this lab your on-premises VM shows up in the Azure portal, next to cloud VMs,
 8. **Resource details:** this is where the server will live in Azure.
    - **Azure Active Directory Tenant:** your tenant (ours is **MTS Team**).
    - **Subscription:** your lab subscription.
-   - **Resource Group:** **MTSLab**.
+   - **Resource Group:** your own, **MTSLab-mtsNN**. The screenshot shows the instructor's group, **MTSLab**.
    - **Azure Region:** **France Central**. It supports Windows Admin Center in Azure, which you use in Lab 8.
    - **Network Connectivity:** **Public endpoint**. The server talks to Azure directly on port 443. Customers who route traffic through a proxy pick **Proxy Server**.
 
