@@ -37,7 +37,7 @@ When something breaks, don't worry. Your VM can be rebuilt in a few minutes — 
 1. [Windows Admin Center (45 min)](labs/01-windows-admin-center.md)
 2. [Azure Arc onboarding and Azure benefits (60 min)](labs/02-azure-arc-onboarding-and-azure-benefits.md)
 3. [Hotpatching with Azure Arc (45 min)](labs/03-hotpatching-with-azure-arc.md)
-4. [Azure Policy and Machine Configuration (45 min + 30 min wait)](labs/04-azure-policy-and-machine-configuration.md)
+4. [Azure Policy and Machine Configuration (30 min + 30 to 60 min wait)](labs/04-azure-policy-and-machine-configuration.md)
 5. [Azure Monitor (60 min)](labs/05-azure-monitor.md)
 6. [Change Tracking and Inventory (45 min)](labs/06-change-tracking-and-inventory.md)
 7. [Microsoft Defender for Cloud (60 min)](labs/07-microsoft-defender-for-cloud.md)
