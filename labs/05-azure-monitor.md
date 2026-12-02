@@ -106,7 +106,11 @@ Metrics tell you **that** something is wrong. Event logs tell you **why**. They 
 
     ![The Observability Agent in Logs](../images/lab05/15-observability-agent.png)
 
-    > **If the agent finds no tables:** the server isn't sending logs to a Log Analytics workspace yet. The OpenTelemetry metrics from Part A go to the Azure Monitor workspace, not to Logs. Finish steps 13 and 14, wait 10 minutes, then ask again.
+    If you ask before steps 13 and 14, the agent says so itself: the machine is **Connected** and healthy, but it needs **the Log Analytics workspace that collects the events** to find Windows event log errors.
+
+    ![The agent finds no log errors yet and asks for a Log Analytics workspace](../images/lab05/16-agent-no-logs.png)
+
+    > **Why?** The OpenTelemetry metrics from Part A go to the Azure Monitor workspace, not to Logs. Finish steps 13 and 14, wait 10 minutes, then ask again: your `PresalesLab` test error should come up.
 
 18. From the `Event` query, select **New alert rule**. Create an alert that fires when the count is greater than 0, with an action group that emails you. Write the test event again and wait for the mail.
 
