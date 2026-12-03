@@ -81,16 +81,7 @@ Metrics tell you **that** something is wrong. Event logs tell you **why**. They 
     - Name `dcr-events-mtsNN`, your resource group and region, platform **Windows**.
     - **Resources:** add your Arc server.
     - **Collect and deliver:** add a data source **Windows Event Logs**, select **System** and **Application** with levels **Critical**, **Error** and **Warning**. Destination: your Log Analytics workspace.
-15. On your VM, in **PowerShell as administrator**, write a test error event:
-
-    ```powershell
-    New-EventLog -LogName Application -Source PresalesLab -ErrorAction SilentlyContinue
-    Write-EventLog -LogName Application -Source PresalesLab -EventId 999 -EntryType Error -Message "Presales lab test error"
-    ```
-
-    ![Writing a test error to the Application log](../images/lab05/14-test-event.png)
-
-16. After about 10 minutes, open your workspace > **Logs**, switch to **KQL mode**, and run:
+15. After about 10 minutes, open your workspace > **Logs**, switch to **KQL mode**, and run:
 
     ```kql
     Heartbeat
@@ -98,11 +89,15 @@ Metrics tell you **that** something is wrong. Event logs tell you **why**. They 
     | summarize LastSeen = max(TimeGenerated) by Computer
 
     Event
-    | where Source == "PresalesLab"
-    | project TimeGenerated, Computer, EventID, RenderedDescription
+    | where TimeGenerated > ago(24h) and EventLevelName == "Error"
+    | project TimeGenerated, Computer, Source, EventID, RenderedDescription
     ```
 
-17. Try the **Observability Agent** too: on your machine, open **Monitoring** > **Logs**. With **Agent** turned on, ask in plain English, for example **Show recent errors**. It writes and runs the queries for you.
+16. Try the **Observability Agent** too: on your machine, open **Monitoring** > **Logs**. With **Agent** turned on, ask in plain English. Start with **check the state of WS25-VMnn**: it reads the machine's state from Azure (connected, provisioning, Machine Configuration and extension services, OS). It works even before Log Analytics is set up.
+
+    ![The agent reports the state of the server](../images/lab05/14-agent-state.png)
+
+    Then ask **Show recent errors**. It writes and runs the queries for you.
 
     ![The Observability Agent in Logs](../images/lab05/15-observability-agent.png)
 
@@ -110,9 +105,9 @@ Metrics tell you **that** something is wrong. Event logs tell you **why**. They 
 
     ![The agent finds no log errors yet and asks for a Log Analytics workspace](../images/lab05/16-agent-no-logs.png)
 
-    > **Why?** The OpenTelemetry metrics from Part A go to the Azure Monitor workspace, not to Logs. Finish steps 13 and 14, wait 10 minutes, then ask again: your `PresalesLab` test error should come up.
+    > **Why?** The OpenTelemetry metrics from Part A go to the Azure Monitor workspace, not to Logs. Finish steps 13 and 14, wait 10 minutes, then ask again.
 
-18. From the `Event` query, select **New alert rule**. Create an alert that fires when the count is greater than 0, with an action group that emails you. Write the test event again and wait for the mail.
+17. From the `Event` query, select **New alert rule**. Create an alert that fires when the count is greater than 0, with an action group that emails you.
 
 ### Check yourself
 
