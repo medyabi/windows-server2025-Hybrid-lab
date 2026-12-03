@@ -21,7 +21,7 @@ So what do you get? Each presales engineer has their own **Windows Server 2025 D
 **What you need:**
 
 - RDP access to your VM (name and password from your lab admin).
-- From Lab 2: an Azure account and **your own resource group**, `MTSLab-mtsNN`, where you have the **Contributor** and **Resource Policy Contributor** roles (Lab 4 assigns a policy there; Contributor alone can't). The instructor creates the resource groups, confirms the licences before you attest Software Assurance (Lab 2), and handles the steps that need more rights: Defender for Servers (Lab 7) and role assignments (Lab 8).
+- From Lab 2: an Azure account and **your own resource group**, `MTSLab-mtsNN`, with the roles the labs need on that group only. You can't create resources outside it, outside France Central, or of costly types (Azure VMs, storage accounts, databases...). The instructor sets this up with `New-MtsResourceGroups.ps1`, confirms the licences before you attest Software Assurance (Lab 2), and turns on Defender for Servers (Lab 7).
 - Do the labs in order. Labs 6 and 8 reuse the workspace from Lab 5.
 
 ![Lab architecture: one outbound HTTPS connection puts each lab VM under Azure management](images/lab-architecture.svg)
@@ -50,7 +50,7 @@ The `scripts` folder builds the lab on a Hyper-V host running **Windows Server 2
 | Script | What it does |
 | --- | --- |
 | [`New-WS2025LabVMs.ps1`](scripts/New-WS2025LabVMs.ps1) | Builds a template VHDX from the Windows Server 2025 ISO (once), then creates the lab VMs as Gen 2 VMs with Secure Boot and vTPM, injects an unattend.xml with the AVMA key, and checks activation. Skips VMs that already exist. |
-| [`New-MtsResourceGroups.ps1`](scripts/New-MtsResourceGroups.ps1) | Instructor, once: creates one resource group per engineer (`MTSLab-mts01` to `MTSLab-mts08`, France Central), registers the resource providers, and gives each engineer **Contributor** and **Resource Policy Contributor** on their own group only. |
+| [`New-MtsResourceGroups.ps1`](scripts/New-MtsResourceGroups.ps1) | Instructor, once: one resource group per engineer (`MTSLab-mts01` to `MTSLab-mts08`, France Central) with, on that group only, **Contributor**, **Resource Policy Contributor** and **RBAC Administrator limited by a condition** to the two roles the labs assign (Guest Configuration Resource Contributor, WAC Administrator Login). Adds guardrails (allowed location, not-allowed costly resource types) and a monthly budget with an email alert. Use `-WhatIf` first. |
 | [`Remove-LabVM.ps1`](scripts/Remove-LabVM.ps1) | Deletes a VM and all its files (disks, checkpoints, folder). Never deletes the template or disks used by other VMs. Supports `-WhatIf`. |
 
 ```powershell
