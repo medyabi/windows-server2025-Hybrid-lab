@@ -76,7 +76,7 @@ Think of the agent as a postman, the DCR as the delivery list, and the workspace
 
 Metrics tell you **that** something is wrong. Event logs tell you **why**. They go to a **Log Analytics workspace**, which you also need for Labs 6 and 8.
 
-13. Create a **Log Analytics workspace** named `law-mtsNN` in your resource group, in the same region as your server.
+13. Create a **Log Analytics workspace** named `MTSnn-WS` in your resource group, in the same region as your server. [Lab 6, Part A](06-change-tracking-and-inventory.md) shows each screen.
 14. Search for **Data collection rules** > **Create**:
     - Name `dcr-events-mtsNN`, your resource group and region, platform **Windows**.
     - **Resources:** add your Arc server.

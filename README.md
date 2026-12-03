@@ -13,7 +13,7 @@ So what do you get? Each presales engineer has their own **Windows Server 2025 D
 | [3. Hotpatching with Azure Arc](labs/03-hotpatching-with-azure-arc.md) | Security updates without a reboot | 45 min | Free |
 | [4. Azure Policy and Machine Configuration](labs/04-azure-policy-and-machine-configuration.md) | Compliance of every server from one dashboard | 30 min + 30 to 60 min wait | Included with benefits |
 | [5. Azure Monitor](labs/05-azure-monitor.md) | Performance and Grafana dashboards, event logs and alerts for hybrid servers | 60 min + 30 min wait | Metrics at no extra cost; log ingestion billed |
-| [6. Change Tracking and Inventory](labs/06-change-tracking-and-inventory.md) | "What changed on this server last night?" | 45 min | Included; ingestion billed |
+| [6. Change Tracking and Inventory](labs/06-change-tracking-and-inventory.md) | "What changed on this server last night?" | 45 min + 30 to 60 min wait | Included; ingestion billed |
 | [7. Microsoft Defender for Cloud](labs/07-microsoft-defender-for-cloud.md) | Recommendations, secure score, EDR and alerts | 60 min | Defender for Servers billed (30-day trial) |
 | [8. Windows management from Azure](labs/08-windows-management-from-azure.md) | WAC in the portal with no VPN, Best Practices Assessment, Remote Support | 60 min | Included; ingestion billed |
 | [9. Security baseline with OSConfig](labs/09-security-baseline-with-osconfig.md) | Secure-by-default: harden in one command, then see compliance rise in Azure | 45 min | None |
@@ -37,7 +37,7 @@ When something breaks, don't worry. Your VM can be rebuilt in a few minutes — 
 3. [Hotpatching with Azure Arc (45 min)](labs/03-hotpatching-with-azure-arc.md)
 4. [Azure Policy and Machine Configuration (30 min + 30 to 60 min wait)](labs/04-azure-policy-and-machine-configuration.md)
 5. [Azure Monitor (60 min + 30 min wait)](labs/05-azure-monitor.md)
-6. [Change Tracking and Inventory (45 min)](labs/06-change-tracking-and-inventory.md)
+6. [Change Tracking and Inventory (45 min + 30 to 60 min wait)](labs/06-change-tracking-and-inventory.md)
 7. [Microsoft Defender for Cloud (60 min)](labs/07-microsoft-defender-for-cloud.md)
 8. [Windows management from Azure (60 min + up to 4 h for the first assessment)](labs/08-windows-management-from-azure.md)
 9. [Security baseline with OSConfig (45 min)](labs/09-security-baseline-with-osconfig.md)

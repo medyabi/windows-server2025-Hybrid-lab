@@ -11,7 +11,7 @@ In this lab you manage the server from the Azure portal with **no VPN and no inb
 **Part B — Best Practices Assessment (start it now)**
 
 1. Open your machine in **Azure Arc** > **Windows management** > **Best Practices Assessment**.
-2. Select **Get Started**. Choose your resource group and your workspace `law-mtsNN`, then **Set up**. It installs three extensions (assessment platform, Windows Server assessment, Azure Monitor Agent) — up to 15 minutes.
+2. Select **Get Started**. Choose your resource group and your workspace `MTSnn-WS`, then **Set up**. It installs three extensions (assessment platform, Windows Server assessment, Azure Monitor Agent) — up to 15 minutes.
 3. When it's ready, select **Run assessment**. Come back later for the results.
 
 **Part A — Windows Admin Center in Azure**

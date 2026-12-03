@@ -1,52 +1,116 @@
-# Lab 6: Change Tracking and Inventory (45 min)
+# Lab 6: Change Tracking and Inventory (45 min + 30 to 60 min wait)
 
 [← Lab 5](05-azure-monitor.md) · [Overview](../README.md) · [Lab 7 →](07-microsoft-defender-for-cloud.md)
 
-In this lab you get a live inventory of your server — software, services, files, registry — and you catch a change someone made. It answers the classic incident question: "what changed on this server last night?"
+In this lab you get a live inventory of your server (software, services, files, registry) and you catch a change someone made. It answers the classic incident question: "what changed on this server last night?"
 
-**What is it?** Change Tracking and Inventory keeps a record of what's installed and running on each server, and logs **every change** with a timestamp. Think of it as a CCTV camera on the server's configuration. It uses the Azure Monitor Agent from Lab 5 and sends data to a Log Analytics workspace.
+**What is it?** Change Tracking and Inventory keeps a record of what's installed and running on each server, and logs **every change** with a timestamp. Think of it as a CCTV camera on the server's configuration. It uses the **Azure Monitor Agent** and sends its data to a **Log Analytics workspace**.
 
 > **Cost note:** the service is included in the Azure benefits (Lab 2, Part D). The **Log Analytics ingestion** it generates is still billed.
 
-### Steps
+### Part A — Create your Log Analytics workspace
 
-1. Open your machine in **Azure Arc** > **Operations** > **Change tracking**.
-2. Select **Enable change tracking and inventory feature with AMA** > **Enable**. The portal installs the **ChangeTracking-Windows** extension and creates a DCR named `ct-dcr-…`. Wait a few minutes for the deployment notification.
-3. Open **Operations** > **Inventory** > **Software**. Find **Windows Admin Center** — you installed it in Lab 1. Look at **Services** too.
-4. Make some changes on your VM, as an admin "doing something at night":
+Change Tracking stores its data in a Log Analytics workspace. You create your own, in your own resource group. Skip this part if you already created it in Lab 5, Part C.
 
-   ```
-   Stop-Service -Name Spooler
-   Set-Service  -Name Spooler -StartupType Disabled
-   Install-WindowsFeature -Name Telnet-Client
-   ```
-5. Wait. Changes can take **up to 30 minutes** to appear. Use the time to check Lab 4 compliance.
-6. Back in **Change tracking**, look at the **Changes** list. Filter on **Services**: you see the Print Spooler state and startup type change, with the time.
-7. Query the same data in your workspace > **Logs**:
+1. Open your machine: **Azure Arc** > **Machines** > **WS25-VMnn** > **Operations** > **Change tracking**. The page asks for a **Data Collection Rule** and a **Log Analytics Workspace**.
 
-   ```
-   ConfigurationChange
-   | where TimeGenerated > ago(2h)
-   | project TimeGenerated, Computer, ConfigChangeType, SvcName, SoftwareName, SvcState, SvcStartupType
-   | order by TimeGenerated desc
-   ```
-8. Optional: in **Change tracking** > **Settings**, add a file path to watch, for example `C:\LabConfig\*.ini`, then create and edit a file there.
-9. Put things back:
+   ![Enable change tracking and inventory with AMA](../images/lab06/01-enable-page.png)
 
-   ```
-   Set-Service -Name Spooler -StartupType Automatic
-   Start-Service -Name Spooler
-   ```
+   The workspace list may offer a **DefaultWorkspace-…** in **defaultresourcegroup-weu**. **Don't use it:** it's outside your resource group and your region (you don't have rights on it), and everyone's data would be mixed in it.
+
+2. In another browser tab, search for **Log Analytics workspaces** > **Create**:
+   - **Resource group:** your own, `MTSLab-mtsNN`.
+   - **Name:** `MTSnn-WS`, for example `MTS03-WS`.
+   - **Region:** **France Central**, like your server.
+
+   ![Create the workspace: resource group, name and region](../images/lab06/02-workspace-basics.png)
+
+3. Optional, on **Tags**: add `Environment : Hybrid`. Then **Review + Create**. The pricing tier is **Pay-as-you-go (Per GB 2018)**: you pay for the data ingested and kept. Select **Create**.
+
+   ![Review + Create](../images/lab06/03-workspace-review.png)
+
+4. After a minute, the workspace is **Active**, in **France Central**.
+
+   ![The new workspace](../images/lab06/04-workspace-created.png)
+
+### Part B — Turn on Change Tracking
+
+5. Back on **Change tracking**, select **Refresh**. In **Data Collection Rule**, choose **New Default Data Collection Rule**. Don't pick the other rules in the list: `msvmi-…` collects the OpenTelemetry metrics of Lab 5, and `defaultazuremonitorworkspace-…` belongs to the Azure Monitor workspace.
+
+   ![Choose New Default Data Collection Rule](../images/lab06/05-dcr-choices.png)
+
+6. In **Log Analytics Workspace**, choose your `MTSnn-WS`. You see **Ready to enable**. Select **Enable**.
+
+   ![Ready to enable, with your workspace](../images/lab06/06-ready-to-enable.png)
+
+7. Stay on the page while it deploys. The portal creates the rule in **your** resource group and installs the **ChangeTracking-Windows** extension. You get **Deployment succeeded** and **Onboarded!! Kindly refresh the browser**. Press **F5**.
+
+   ![Deployment succeeded: onboarded](../images/lab06/07-onboarded.png)
+
+8. **Change tracking** now shows **0** changes: **No changes detected in this time window**. That's normal. The service first takes a reference inventory; only what changes **after** it is listed.
+
+   ![No changes yet, right after enabling](../images/lab06/08-no-changes-yet.png)
+
+### Part C — Make a change and catch it
+
+9. Wait **15 to 30 minutes**, then open **Operations** > **Inventory**. When **Software** and **Windows Services** list items, the first inventory has arrived. Find **Windows Admin Center**, which you installed in Lab 1.
+
+10. On your VM, in **PowerShell as administrator**, act like an admin "doing something at night":
+
+    ```powershell
+    Stop-Service -Name Spooler
+    Set-Service  -Name Spooler -StartupType Disabled
+    Install-WindowsFeature -Name Telnet-Client
+    ```
+
+    ![Stopping and disabling Print Spooler, adding Telnet Client](../images/lab06/09-make-changes.png)
+
+11. Also install a small program, to see a **software** change:
+
+    ```powershell
+    winget install 7zip.7zip
+    ```
+
+    The first time, answer **Y** to accept the Microsoft Store source terms.
+
+    ![Installing 7-Zip with winget](../images/lab06/10-install-7zip.png)
+
+12. Wait about **30 minutes**, then **Refresh** on **Change tracking**. **Print Spooler** shows up as **Modified**, category **Windows Services**, with the time. Select **View** in **Change history** to see the old and new values (state, startup type).
+
+    ![Three service changes detected, including Print Spooler](../images/lab06/11-changes.png)
+
+    You may also see services you didn't touch, like **Smart Card Device Enumeration Service**: Windows starts and stops some services on its own. That's real life too, and why you filter. Software changes, like 7-Zip, are collected less often than services: refresh again later. Telnet Client is a Windows **feature**, not installed software, so it may not show up.
+
+13. Query the same data in your workspace > **Logs** (KQL mode):
+
+    ```kql
+    ConfigurationChange
+    | where TimeGenerated > ago(2h)
+    | project TimeGenerated, Computer, ConfigChangeType, SvcName, SoftwareName, SvcState, SvcStartupType
+    | order by TimeGenerated desc
+    ```
+
+14. Optional: in **Change tracking** > **Settings**, add a file path to watch, for example `C:\LabConfig\*.ini`, then create and edit a file there.
+
+15. Put things back:
+
+    ```powershell
+    Set-Service -Name Spooler -StartupType Automatic
+    Start-Service -Name Spooler
+    Uninstall-WindowsFeature -Name Telnet-Client
+    winget uninstall 7zip.7zip
+    ```
 
 ### Check yourself
 
-- Where does Change Tracking get its data path from? (The Azure Monitor Agent and a Change Tracking DCR.)
-- Why does the security team like this? (A change that shouldn't have happened is visible with a time and a server name — the start of an investigation.)
+- Why does the page show 0 changes right after you enable it? (It first takes a reference inventory; only later changes are listed.)
+- Where does Change Tracking send its data? (Through the Azure Monitor Agent and a Change Tracking DCR, to a Log Analytics workspace.)
+- Why does the security team like this? (A change that shouldn't have happened is visible with a time and a server name: the start of an investigation.)
 
 ### Customer talking points
 
 - An always-on **inventory and change log** for every server, like a CMDB that updates itself.
-- Faster troubleshooting: "it worked yesterday" becomes a list of exact changes.
+- Faster troubleshooting: "it worked yesterday" becomes a list of exact changes, with before and after values.
 - **Included** with Software Assurance or subscription licences through Windows Server Management enabled by Azure Arc; only ingestion is billed.
 - Good opening question: "When an application breaks, how long does it take to find what changed?"
 
