@@ -68,11 +68,23 @@ In this lab you audit your server against Microsoft's security baseline, from Az
 
     ![The new assignment, not evaluated yet](../images/lab04/10-not-started.png)
 
-13. When you come back, select **Refresh**, then your assignment, then your server. Look at the **Compliance reason** column:
-    - **NoComplianceReport:** the Arc agent hasn't sent its report yet. Azure counts the server as non-compliant until the report arrives. Wait another 15 to 30 minutes and refresh. It isn't a failure.
-    - Once the report is in, select the server to see **each rule**, its expected value and its current value. Many fail: the server still has default settings. Note the failing rules, because Lab 9 fixes most of them.
+13. When you come back, select **Refresh**. If the **Compliance reason** shows **NoComplianceReport**, the Arc agent hasn't sent its report yet: Azure counts the server as non-compliant until it arrives. Wait another 15 to 30 minutes and refresh. It isn't a failure.
 
-14. Open **Operations** > **Machine Configuration**. You see the same baseline assignment from the server's point of view. When its status leaves **Pending**, the report has arrived.
+14. Open **Operations** > **Machine Configuration**. This is the same audit, from the server's point of view: the configuration **AzureWindowsBaseline**, type **Audit**, source **Azure Policy**. Our server scores **27% (101 out of 373 rules)**: a fresh Windows Server 2025 with default settings.
+
+    ![Machine Configuration: AzureWindowsBaseline, 101 of 373 rules compliant](../images/lab04/11-machine-configuration.png)
+
+15. Select **AzureWindowsBaseline**. You see the totals (**373** rules, **101** compliant, **272** not compliant) and, for **each rule**, its state and the **reason**: the value found on the server and the value the baseline expects. For example:
+    - **Account lockout policy:** the server locks an account after 10 attempts for 10 minutes; the baseline expects a longer reset time.
+    - **Access this computer from the network:** a group is allowed that the baseline doesn't expect.
+
+    Each reason starts with a severity, **[Critical]** or **[Warning]**: that's how you prioritize.
+
+    ![Each rule with its compliance state and reason](../images/lab04/12-baseline-rules.png)
+
+16. In the state filter, keep only **Non-compliant**. These **272** rules are your hardening to-do list. Note a few of them (for example **Accounts: Rename administrator account**): in Lab 9 you apply the baseline with OSConfig, then come back here and watch the score go up.
+
+    ![Only the non-compliant rules](../images/lab04/13-noncompliant-rules.png)
 
 > **If it's still NoComplianceReport after an hour,** check on the VM that the Machine Configuration services of the Arc agent are running:
 >
@@ -87,13 +99,15 @@ In this lab you audit your server against Microsoft's security baseline, from Az
 
 - Why does the policy need a managed identity, even though it only audits? (It creates a guest configuration assignment resource on the machine, and that needs the Guest Configuration Resource Contributor role.)
 - What does **NoComplianceReport** mean? (The agent hasn't reported yet. Wait and refresh.)
+- Where do you see why a rule fails? (Machine Configuration > the assignment: each rule shows the value found and the value expected.)
 - What's the scope difference with Group Policy? (Azure Policy targets management groups, subscriptions, resource groups or a single resource. GPO targets domains and OUs.)
 
 ### Customer talking points
 
 - **One compliance dashboard** for servers in the datacenter, at the edge and in other clouds, including servers that aren't in a domain.
 - **Audit first, fix later:** the same baseline can report today and remediate once the customer has checked the impact on their applications.
-- Audit reports are ready for **auditors and regulators**, without collecting RSoP from each server.
+- Audit reports are ready for **auditors and regulators**, without collecting RSoP from each server: **rule by rule, with the value found and the value expected**.
+- A fresh, unhardened server scores about **27%** against the baseline: a strong, concrete way to open the hardening conversation.
 - **Machine Configuration is billed monthly on Arc servers, unless Azure benefits are activated** (Lab 2, Part D) with Software Assurance or pay-as-you-go.
 - Good opening question: "How do you prove to your auditors that all your servers follow your security policy?"
 
