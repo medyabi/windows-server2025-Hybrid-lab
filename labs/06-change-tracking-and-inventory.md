@@ -79,20 +79,40 @@ Change Tracking stores its data in a Log Analytics workspace. You create your ow
 
     ![Three service changes detected, including Print Spooler](../images/lab06/11-changes.png)
 
-    You may also see services you didn't touch, like **Smart Card Device Enumeration Service**: Windows starts and stops some services on its own. That's real life too, and why you filter. Software changes, like 7-Zip, are collected less often than services: refresh again later. Telnet Client is a Windows **feature**, not installed software, so it may not show up.
+    You may also see services you didn't touch, like **Smart Card Device Enumeration Service**: Windows starts and stops some services on its own. That's real life too, and why you filter. Telnet Client is a Windows **feature**, not installed software, so it doesn't show up.
 
-13. Query the same data in your workspace > **Logs** (KQL mode):
+    The next day, our server showed **40 changes**: 39 **Modified** (services Windows changes on its own, like `WaaSMedicSvc`) and 1 **Added**.
+
+    ![40 changes after a day](../images/lab06/12-changes-next-day.png)
+
+13. Switch the view from **List view** to **Graph view**: you see the changes by type (**Events**, **Files**, **Registry**, **Software**, **Windows Services**) and by hour. A spike at an odd hour is where an investigation starts.
+
+    ![Graph view: changes by type and by hour](../images/lab06/13-graph-view.png)
+
+14. Back in **List view**, select the **Added** tile: **7-Zip 26.06 (x64 edition)**, category **Software**. Software is collected less often than services, so it can take longer to show up than the Spooler change.
+
+    ![7-Zip detected as added software](../images/lab06/14-software-added.png)
+
+15. Select **Log Analytics** in the toolbar: it opens **Logs** on your workspace. Run (KQL mode):
 
     ```kql
     ConfigurationChange
-    | where TimeGenerated > ago(2h)
-    | project TimeGenerated, Computer, ConfigChangeType, SvcName, SoftwareName, SvcState, SvcStartupType
-    | order by TimeGenerated desc
+    | where TimeGenerated > ago(24h) and SvcName == "Spooler"
     ```
 
-14. Optional: in **Change tracking** > **Settings**, add a file path to watch, for example `C:\LabConfig\*.ini`, then create and edit a file there.
+    Expand the **WindowsServices / Modified** row: **SvcPreviousState** Running, **SvcState** Stopped, **SvcPreviousStartupType** Auto, **SvcStartupType** Disabled, the account and the executable path. That's the evidence an investigation needs.
 
-15. Put things back:
+    ![The Print Spooler change in KQL, with before and after values](../images/lab06/15-kql-spooler.png)
+
+16. Now ask the same question in plain English: turn on **Agent** and type **Recent Print Spooler changes**. The **Observability Agent** writes and runs the query for you, then shows a table with the state and startup type **before and after**, and explains what it means.
+
+    ![The Observability Agent answers "Recent Print Spooler changes"](../images/lab06/16-agent-spooler.png)
+
+    It then suggests next questions, like **Check other changes on WS25-VMnn** or **Show Windows event logs near that time**. AI-generated answers can be wrong: check them against the data, as you did in step 15.
+
+17. Optional: in **Change tracking** > **Settings**, add a file path to watch, for example `C:\LabConfig\*.ini`, then create and edit a file there.
+
+18. Put things back:
 
     ```powershell
     Set-Service -Name Spooler -StartupType Automatic
@@ -111,6 +131,7 @@ Change Tracking stores its data in a Log Analytics workspace. You create your ow
 
 - An always-on **inventory and change log** for every server, like a CMDB that updates itself.
 - Faster troubleshooting: "it worked yesterday" becomes a list of exact changes, with before and after values.
+- **Ask in plain English:** the Observability Agent turns "what changed on this server?" into the right query and explains the answer.
 - **Included** with Software Assurance or subscription licences through Windows Server Management enabled by Azure Arc; only ingestion is billed.
 - Good opening question: "When an application breaks, how long does it take to find what changed?"
 
